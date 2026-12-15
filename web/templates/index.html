@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Муравьиный алгоритм — TSP</title>
+<link rel="stylesheet" href="{{ url_for('static', filename='styles.css') }}">
+</head>
+<body>
+<header><h1>Муравьиный алгоритм</h1><p>Задача коммивояжёра · AS / MMAS · сравнение с GA</p></header>
+<main>
+<aside>
+<h2>Исходные данные</h2>
+<label>Число городов <input id="n" type="number" min="3" max="50" value="20"></label>
+<label>Seed <input id="seed" type="number" min="0" value="42"></label>
+<button id="random">Случайные города</button><button id="clear">Очистить</button>
+<p class="hint">Добавляйте города кликом по карте или вводите координаты.</p>
+<textarea id="coords" rows="5" placeholder="10, 20&#10;30, 40&#10;50, 10"></textarea>
+<button id="apply">Применить координаты</button>
+<label>Загрузить JSON / CSV <input id="file" type="file" accept=".json,.csv"></label>
+<button id="save">Сохранить JSON</button>
+<h2>Параметры</h2>
+<label>Муравьи <input id="n_ants" type="number" min="1" max="100" value="20"></label>
+<label title="Влияние феромона">α — феромон <input id="alpha" type="number" min="0" step=".1" value="1"></label>
+<label title="Влияние близости города">β — расстояние <input id="beta" type="number" min="0" step=".1" value="3"></label>
+<label title="Доля испаряющегося феромона">ρ — испарение <input id="rho" type="number" min=".01" max="1" step=".01" value=".5"></label>
+<label>Q — добавка <input id="q" type="number" min=".01" step=".1" value="1"></label>
+<label>Итерации <input id="n_iter" type="number" min="1" max="2000" value="50"></label>
+<label>Алгоритм <select id="variant"><option>AS</option><option>MMAS</option></select></label>
+<button id="init" class="primary">Подготовить</button>
+<button id="reset">Сброс</button>
+<p id="error" role="alert"></p>
+</aside>
+<section>
+<div class="toolbar">
+<button id="ant">Шаг муравья</button><button id="step">Шаг итерации</button><button id="run" class="primary">Запуск</button><button id="pause">Пауза</button>
+<label>Задержка <input id="speed" type="range" min="0" max="1000" value="150"></label>
+</div>
+<div class="stats" id="stats">Создайте города и подготовьте алгоритм.</div>
+<div class="toolbar">
+<label><input id="pheromone" type="checkbox" checked> Феромон</label>
+<label><input id="log" type="checkbox"> Лог. шкала</label>
+<label><input id="paths" type="checkbox"> Пути муравьёв</label>
+<label><input id="iterbest" type="checkbox" checked> Лучший за итерацию</label>
+<label><input id="best" type="checkbox" checked> Лучший общий</label>
+<label><input id="compare" type="checkbox"> Сравнение GA</label>
+<button id="png">PNG</button>
+</div>
+<div class="maps"><div><h3>ACO</h3><canvas id="map" width="650" height="470"></canvas></div><div id="gaPanel" hidden><h3>GA <span id="gaStats"></span></h3><canvas id="gaMap" width="650" height="470"></canvas></div></div>
+<p class="hint">Синий — феромон, зелёный — лучший маршрут, оранжевый — текущий муравей, фиолетовый пунктир — лучший за итерацию.</p>
+<h2>Промежуточные результаты</h2><p id="phase">—</p>
+<div class="scroll"><table><thead><tr><th>Город</th><th>Расстояние</th><th>Феромон</th><th>Вероятность</th></tr></thead><tbody id="candidates"></tbody></table></div>
+<h2>График сходимости</h2><canvas id="chart" width="850" height="240"></canvas><p class="hint">Зелёный — лучший ACO, синий — средний ACO, красный — лучший GA.</p>
+</section>
+</main>
+<script src="{{ url_for('static', filename='app.js') }}"></script>
+</body></html>
