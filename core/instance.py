@@ -40,6 +40,8 @@ class TSPInstance:
             raise ValueError(f"Требуется минимум 3 города, получено {len(cities)}")
 
         self.cities = np.array(cities, dtype=np.float64)
+        if self.cities.ndim != 2 or self.cities.shape[1] != 2 or not np.isfinite(self.cities).all():
+            raise ValueError("Координаты должны быть конечными парами чисел")
         self.n = len(self.cities)
         self.round_distances = round_distances
 
@@ -53,6 +55,8 @@ class TSPInstance:
 
         # Вычисление матрицы расстояний
         self.distances = self._compute_distances()
+        if not np.isfinite(self.distances).all() or np.any(self.distances[np.triu_indices(self.n, 1)] <= 0):
+            raise ValueError("Расстояния между разными городами должны быть положительными")
 
     def _compute_distances(self) -> np.ndarray:
         """
@@ -66,7 +70,7 @@ class TSPInstance:
         distances = np.sqrt(np.sum(diff**2, axis=2))
 
         if self.round_distances:
-            distances = np.round(distances).astype(np.float64)
+            distances = np.floor(distances + 0.5).astype(np.float64)
 
         return distances
 
@@ -199,7 +203,7 @@ class TSPInstance:
             return False
 
         # Проверка, что все города от 0 до n-1 присутствуют ровно один раз
-        return set(tour) == set(range(self.n))
+        return all(isinstance(i, (int, np.integer)) and not isinstance(i, (bool, np.bool_)) for i in tour) and set(tour) == set(range(self.n))
 
     def to_dict(self) -> dict:
         """

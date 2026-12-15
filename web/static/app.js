@@ -130,12 +130,12 @@ function drawChart() {
 function drawAll(){drawMap($("map"),snap);drawMap($("gaMap"),ga,true);drawChart();}
 
 async function showSnapshot(data) {
-    snap=data;event=null;history.push(data);
+    snap=data;event=null;history.push({best_length:data.best_length,mean_length:data.mean_length});
     $("phase").textContent="Феромон обновлён";$("candidates").replaceChildren();
     $("stats").textContent="Итерация "+data.iteration+" / "+limit+" | Лучший: "+fmt(data.best_length)+
-        " | Средний: "+fmt(data.mean_length)+" | Относительно NN: "+fmt(100*(nn-data.best_length)/nn)+"%";
+         " | Средний: "+fmt(data.mean_length)+" | Время: "+fmt(data.time_ms)+" мс | Относительно NN: "+fmt(100*(nn-data.best_length)/nn)+"%";
     if($("compare").checked){
-        ga=await api("ga_step");gaHistory.push(ga);$("gaStats").textContent=fmt(ga.best_length);
+        ga=await api("ga_step");gaHistory.push({best_length:ga.best_length});$("gaStats").textContent=fmt(ga.best_length);
     }
     drawAll();
 }
@@ -190,5 +190,5 @@ function download(url,name){const a=document.createElement("a");a.href=url;a.dow
 $("save").onclick=()=>{const url=URL.createObjectURL(new Blob([JSON.stringify({cities},null,2)],{type:"application/json"}));download(url,"cities.json");setTimeout(()=>URL.revokeObjectURL(url),1000);};
 $("png").onclick=()=>download($("map").toDataURL(),"aco.png");
 for(const id of ["pheromone","log","paths","iterbest","best"])$(id).onchange=drawAll;
-$("compare").onchange=()=>{$("gaPanel").hidden=!$("compare").checked;drawAll();};
+$("compare").onchange=()=>{$("gaPanel").hidden=!$("compare").checked;if(snap && $("compare").checked){$("error").textContent="Для сравнения с одинакового старта нажмите Подготовить.";}drawAll();};
 controls();action(()=>createCities({n:20,seed:42}));

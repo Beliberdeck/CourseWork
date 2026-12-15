@@ -14,7 +14,7 @@ def create_app():
     states = {}
 
     def state():
-        # У каждой вкладки с собственной сессией свои города и алгоритм.
+        # У каждой браузерной сессии свои города и алгоритм.
         if "id" not in session:
             session["id"] = uuid4().hex
         return states.setdefault(session["id"], {})
@@ -50,6 +50,8 @@ def create_app():
             n, seed = data.get("n", 20), data.get("seed", 42)
             if type(n) is not int or not 3 <= n <= 50:
                 raise ValueError("Количество городов от 3 до 50")
+            if type(seed) is not int or seed < 0:
+                raise ValueError("Seed должен быть неотрицательным целым")
             x = TSPInstance.random(n, seed)
         s = state()
         s.clear()

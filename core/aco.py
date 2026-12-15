@@ -81,6 +81,7 @@ class ACO:
         self.evaluations = 0
         self.history = []
         self._generator = None
+        self._elapsed = 0.0
 
     def ant_steps(self):
         # Строим маршруты всех муравьев. yield позволяет остановиться после каждого перехода.
@@ -136,8 +137,12 @@ class ACO:
         # Один вызов возвращает одно событие, не теряя состояние текущей итерации.
         if self._generator is None:
             self._generator = self.ant_steps()
+            self._elapsed = 0.0
+        start = perf_counter()
         event = next(self._generator)
+        self._elapsed += perf_counter() - start
         if event["phase"] == "update":
+            event["snapshot"]["time_ms"] = self._elapsed * 1000
             self._generator = None
         return event
 
